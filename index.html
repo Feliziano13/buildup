@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Build Up</title>
+<meta name="claude:search" content="Build Up – Fitness-RPG: Training, XP, Level, Erfolge, Recovery und Season als Spiel">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0c0b0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Build Up">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<!--CSS--><link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav" class="off" aria-label="Hauptnavigation"></nav>
+<div id="rest" class="rest" role="timer" aria-live="off"><span class="lab">PAUSE</span><span class="t">0:00</span><button data-a="rest-15" aria-label="15 Sekunden weniger">−15</button><button data-a="rest+15" aria-label="15 Sekunden mehr">+15</button><button data-a="reststop" aria-label="Pause beenden">✕</button></div>
+<div id="ov" role="dialog" aria-modal="true"></div>
+<div class="sheet" id="sheet" data-a="sheetclose"><div class="p"></div></div>
+<div id="toast" role="status"></div>
+<!--JS-->
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/quests.js"></script>
+<script src="js/mind.js"></script>
+<script src="js/classes.js"></script>
+<script src="js/season2.js"></script>
+<script src="js/art.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/views.js"></script>
+<script src="js/app.js"></script>
+<script src="js/mindui.js"></script>
+<script src="js/season2ui.js"></script>
+<script src="js/update.js"></script>
+<script>BU.boot()</script>
+</body>
+</html>

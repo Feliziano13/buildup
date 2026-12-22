@@ -1,0 +1,4 @@
+{"id":"kettlebell-pack","n":"Kettlebell-Pack","v":"1.0.0","d":"3 Workouts nur mit Kettlebell.","workouts":[
+{"id":"a","n":"KB Ganzkörper","s":"KB Ganz","art":"schurke","d":"Kettlebell-Basics für den ganzen Körper.","note":"Saubere Technik, 60 bis 90 Sek. Pause.","ex":[["goblet",4,8,12],["kbswing",4,12,20],["kbpress",3,6,10],["tgu",3,3,5]]},
+{"id":"b","n":"KB Hüfte und Core","s":"KB Hüfte","art":"ranger","d":"Hüftstreckung und Rumpfstabilität.","note":"Explosiv aus der Hüfte, Rumpf fest.","ex":[["kbswing",5,15,20],["goblet",3,10,15],["woodchop",3,10,15],["plank",3,30,60]]},
+{"id":"c","n":"KB Kraft-Zirkel","s":"KB Zirkel","art":"krieger","d":"Zirkel mit Kettlebell und Körpergewicht.","note":"4 Runden, 60 Sek. Pause pro Runde.","ex":[["kbswing",4,15,20],["kbpress",4,6,8],["goblet",4,10,12],["pushup",4,10,20],["hollow",4,20,40]]}]}
