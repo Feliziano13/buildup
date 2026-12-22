@@ -196,4 +196,5 @@ BU.questArt=function(id,k){var b=BU.BUILDS&&BU.BUILDS[k]||{pose:"stand"},m={main
 BU.dayArt=function(nd,k){var h=hash(nd.id||nd.n),b=BU.BUILDS&&BU.BUILDS[k]||{pose:"stand"};
   if(nd.k==="ausdauer")return[["sea","forest","peaks"][h%3],"run"];return[BU.buildScene(k,h),k==="krieger"?(h%2?"rock":"lift"):b.pose]};
 BU.palCycle=["krieger","schurke","ranger","ocean","ice","gold","violet","fire","night","dawn"];
+BU._art={tube:tube,sm:sm,radial:radial,clouds:clouds,mistG:mistG,rays:rays,ridge:ridge,hills:hills,pines:pines,embers:embers,bolt:bolt,mix:mix,rng:rng,hash:hash,F:F,DARK:DARK,id:function(){return++uid}};
 })();

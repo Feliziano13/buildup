@@ -2,8 +2,8 @@
 (function(){
 "use strict";
 var BU=window.BU,V=BU.views,A=BU.act,esc=BU.esc;
-BU.VERSION="1.2.0";
-BU.CHANGELOG=[["1.2.0","Einstufung ist optional: Die App lernt aus jedem Training und jeder Cardio-Einheit. Cardio mit Distanz und Pace eintragen, Auswertung nach dem Training, Gewichte passen sich automatisch an."],["1.1.0","Titel durch Heldentaten (zum Beispiel Murph unter 60 Minuten), Charaktername und Startwert für bereits geschaffte Tage bei Nüchtern und Reinheit."],["1.0.0","Erste Version: 6 Klassen, Geist-Training, Season-System mit 12 Monaten, Einstufung, Favoriten-Token, Erweiterungen und Updates."]];
+BU.VERSION="1.4.1";
+BU.CHANGELOG=[["1.4.1","Cardio: Option Draußen (30 % des Schadens zusätzlich als Natur-Schaden am Boss) und neue Einheit Gehen für Spaziergänge."],["1.4.0","Schritte-Tracker mit Tagesziel, Garmin-artige Challenges (Serien, Wochen, Monate, Gesamt), Reise Wien-Lissabon. Raid-Boss: Gewicht und Distanz erhöhen den Schaden, Geist-Aufladung (3 Tage in Folge, nächstes Training x1,4), Tipps zur Monats-Schwäche."],["1.3.1","Raid-Boss: Gewicht und Distanz erhöhen den Schaden, Geist-Aufladung nach 3 Tagen (nächstes Training x1,4), Tipps zur Monats-Schwäche."],["1.3.0","Raid-Boss: jeden Monat ein neuer Boss mit eigener Grafik. Dein Season-XP ist der Schaden. Kampfbericht nach jedem Training, Belohnungen bei 25/50/75/100 %, Titel und Trophäensaal."],["1.2.0","Einstufung ist optional: Die App lernt aus jedem Training und jeder Cardio-Einheit. Cardio mit Distanz und Pace eintragen, Auswertung nach dem Training, Gewichte passen sich automatisch an."],["1.1.0","Titel durch Heldentaten (zum Beispiel Murph unter 60 Minuten), Charaktername und Startwert für bereits geschaffte Tage bei Nüchtern und Reinheit."],["1.0.0","Erste Version: 6 Klassen, Geist-Training, Season-System mit 12 Monaten, Einstufung, Favoriten-Token, Erweiterungen und Updates."]];
 function vcmp(a,b){a=String(a).split(".").map(Number);b=String(b).split(".").map(Number);for(var i=0;i<3;i++){var d=(a[i]||0)-(b[i]||0);if(d)return d>0?1:-1}return 0}
 BU.vcmp=vcmp;
 

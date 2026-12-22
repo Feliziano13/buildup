@@ -1,8 +1,8 @@
 /* Build Up – App: Router, Aktionen, Start */
 (function(){
 var BU=window.BU,$=BU.$,V=BU.views,esc=BU.esc,fmt=BU.fmt,u=function(){return BU.ui};
-var ROUTES=["heute","training","workout","insights","geist","charakter","season","profil","rating","erfolge","einstellungen"];
-var NAVOF={heute:"heute",training:"training",workout:"training",insights:"profil",geist:"geist",charakter:"profil",season:"season",profil:"profil",rating:"profil",erfolge:"profil",einstellungen:"profil"};
+var ROUTES=["heute","training","workout","insights","geist","charakter","season","profil","rating","erfolge","einstellungen","boss","schritte"];
+var NAVOF={heute:"heute",training:"training",workout:"training",insights:"profil",geist:"geist",charakter:"profil",season:"season",profil:"profil",rating:"profil",erfolge:"profil",einstellungen:"profil",boss:"season",schritte:"heute"};
 function route(){var r=(location.hash||"#heute").slice(1);return ROUTES.indexOf(r)>=0?r:"heute"}
 BU.go=function(r){if(location.hash==="#"+r)BU.render();else location.hash=r};
 

@@ -48,15 +48,19 @@ A.calsave=function(el){var k=el.dataset.k,v=document.getElementById("cal_"+k).va
 (function(){
 var A=BU.act,esc=BU.esc;
 function sh(t){return"<div class='row'><h1 style='font-size:26px'>"+t+"</h1><button class='ico' data-a='sheetclosebtn' aria-label='Schließen'>✕</button></div>"}
-A.cardiolog=function(el){var m=el.dataset.m||"run",chips=Object.keys(BU.CARDIO).map(function(k){return"<button class='chip "+(k===m?"on":"")+"' data-a='cardiolog' data-m='"+k+"'>"+BU.CARDIO[k].n+"</button>"}).join("");
+A.cardiolog=function(el){var m=el.dataset.m||"run",chips=Object.keys(BU.CARDIO).map(function(k){return"<button class='chip "+(k===m?"on":"")+"' data-a='cardiolog' data-m='"+k+"'>"+BU.CARDIO[k].n+"</button>"}).join("")+"<button class='chip "+(m==="walk"?"on":"")+"' data-a='cardiolog' data-m='walk'>Gehen</button>";
   var f=function(id,l,ph,mode){return"<label class='lab' style='display:block;margin-top:10px'>"+l+"</label><input id='"+id+"' "+(mode||"")+" placeholder='"+ph+"' style='width:100%'>"};
   var h=sh("Cardio eintragen")+"<p class='mut sm'>Trage deine Einheit ein. Sie zählt wie ein Training, und deine Zielwerte für Zone 2 und Intervalle passen sich an.</p><div>"+chips+"</div>";
   if(m==="bike")h+=f("cl_w","Durchschnitt in Watt","z. B. 140","inputmode='numeric'")+f("cl_t","Dauer (Minuten)","z. B. 45","inputmode='decimal'");
   else if(m==="run")h+=f("cl_km","Distanz (km)","z. B. 3","inputmode='decimal'")+f("cl_p","Pace pro km (min:sek)","z. B. 5:15","inputmode='text'")+f("cl_t","oder Gesamtzeit (min:sek)","z. B. 15:45 (optional, wenn keine Pace)","inputmode='text'");
+  else if(m==="walk")h+=f("cl_km","Distanz (km)","z. B. 4","inputmode='decimal'")+f("cl_t","Gesamtzeit (min:sek)","z. B. 55:00","inputmode='text'");
   else h+=f("cl_km","Distanz (km)","z. B. 5","inputmode='decimal'")+f("cl_t","Gesamtzeit (min:sek)","z. B. 22:30","inputmode='text'");
-  h+="<label class='lab' style='display:block;margin-top:10px'>Wie hart war es?</label><select id='cl_e' style='width:100%'><option value='l'>Locker (gut unterhalten möglich)</option><option value='z'>Zügig (Gespräch fällt schwer)</option><option value='h'>Hart (so schnell wie möglich)</option></select>";
+  if(m!=="walk")h+="<label class='lab' style='display:block;margin-top:10px'>Wie hart war es?</label><select id='cl_e' style='width:100%'><option value='l'>Locker (gut unterhalten möglich)</option><option value='z'>Zügig (Gespräch fällt schwer)</option><option value='h'>Hart (so schnell wie möglich)</option></select>";
+  h+="<label style='display:flex;gap:10px;align-items:center;margin-top:14px'><input id='cl_out' type='checkbox' "+(m==="walk"?"checked":"")+" style='width:22px;height:22px'><span>🌲 Draußen <span class='mut sm'>(30 % des Schadens zusätzlich als Natur-Schaden am Boss)</span></span></label>";
   h+="<button class='btn mt12' data-a='cardiosave' data-m='"+m+"'>Speichern</button>";BU.sheet(h)};
 A.cardiosave=function(el){var m=el.dataset.m,g=function(id){var x=document.getElementById(id);return x?x.value:""},eff=g("cl_e")||"l";
-  var o={mode:m,effort:eff,km:parseFloat(String(g("cl_km")).replace(",",".")),pace:BU.parseTime(g("cl_p")),mins:BU.parseTime(g("cl_t")),watts:parseFloat(g("cl_w"))};
+  var out=!!(document.getElementById("cl_out")&&document.getElementById("cl_out").checked);
+  if(m==="walk"){var rw=BU.walkLog({km:parseFloat(String(g("cl_km")).replace(",",".")),mins:(BU.parseTime(g("cl_t"))||0),out:out});if(rw.err){BU.toast(rw.err);return}BU.sheetClose();BU.fx.push({t:"summary",entry:rw.entry,gains:rw.gains,prs:rw.prs});BU.toast("Spaziergang gespeichert");BU.render(true);return}
+  var o={out:out,mode:m,effort:eff,km:parseFloat(String(g("cl_km")).replace(",",".")),pace:BU.parseTime(g("cl_p")),mins:BU.parseTime(g("cl_t")),watts:parseFloat(g("cl_w"))};
   var r=BU.cardioLog(o);if(r.err){BU.toast(r.err);return}BU.sheetClose();BU.fx.push({t:"summary",entry:r.entry,gains:r.gains,prs:r.prs});BU.toast("Gespeichert. Zone 2 jetzt "+r.z2+", Intervalle "+r.int);BU.render(true)};
 })();

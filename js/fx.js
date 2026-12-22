@@ -27,7 +27,7 @@ BU.toast=function(m){var t=$("#toast");t.textContent=m;t.style.display="block";c
 BU.pop=function(txt,x,y){var e=document.createElement("div");e.className="pop";e.textContent=txt;e.style.left=(x||innerWidth/2)+"px";e.style.top=(y||innerHeight/2)+"px";document.body.appendChild(e);setTimeout(function(){e.remove()},950)};
 
 /* Overlays */
-var PR={feat:3,level:0,season:1,pr:2,chal:3,item:3,hard:3,summary:4,ach:5},Q=[],showing=null,shown=0;
+var PR={feat:3,level:0,season:1,pr:2,chal:3,item:3,hard:3,summary:4,battle:4.5,ach:5},Q=[],showing=null,shown=0;
 function buildPal(){var b=BU.BUILDS[BU.S.build||"krieger"];return b?b.pal:"krieger"}
 function btn(l){return"<button class='btn' data-a='ovnext'>"+(l||"Weiter")+"</button>"}
 function anBlock(e){var an=(e.an||[]).slice(0,4);if(!an.length)return"";var f1=function(v){return(Math.round(v*10)/10).toString().replace(".",",")};
@@ -52,6 +52,7 @@ function body(it){var S=BU.S,h="";
     if(it.ok)h="<div class='hero'>"+BU.artBox("feat"+it.id,"gold",{scene:"bolt",pose:"fist"},"challenge.jpg")+"</div><h1>Heldentat vollbracht</h1><div class='sub'>"+BU.esc(fd.n)+"</div><div class='mut mb12'>"+(it.first?"Neuer Titel: <b class='or'>"+BU.esc(fd.title)+"</b><br><b class='or'>+"+BU.fmt(it.xp)+" XP</b>":"Wieder geschafft"+(it.mins&&fd.limit?" in "+it.mins+" Min.":""))+"</div>"+btn();
     else h="<div class='hero'>"+BU.artBox("featf"+it.id,"night",{scene:"bolt",pose:"stand"},"challenge.jpg")+"</div><h1 style='font-size:40px'>Noch nicht geschafft</h1><div class='sub'>"+BU.esc(fd.n)+"</div><div class='mut mb12'>"+BU.esc(it.why||"")+". Du kannst es jederzeit erneut versuchen.</div>"+btn();
     BU.snd(it.ok?"level":"done")}
+  else if(it.t==="battle")h=BU.battleHtml(it);
   else if(it.t==="summary"){var e=it.entry;
     h="<div class='hero'>"+BU.artBox("sum"+e.id,buildPal(),{scene:"sea",pose:"stand",wide:1},"summary.jpg")+"</div><h1 style='font-size:46px'>Geschafft</h1><div class='sub'>"+BU.esc(e.name)+"</div>"
      +"<div class='grid3 mb12' style='width:min(88vw,340px)'><div class='kpi'><span class='lab'>Dauer</span><b>"+e.dur+" Min.</b></div><div class='kpi'><span class='lab'>Sätze</span><b>"+e.sets+"</b></div><div class='kpi'><span class='lab'>"+(e.vol?"Volumen":"XP")+"</span><b>"+(e.vol?BU.fmt(e.vol)+" kg":"+"+BU.fmt(e.xp))+"</b></div></div>"
@@ -61,7 +62,7 @@ function body(it){var S=BU.S,h="";
      +"<div class='mb12 sm' style='color:#d8cdb8'>"+Object.keys(it.gains).map(function(a){return BU.AICON[a]+" "+a+" <b class='ok'>+"+(Math.round(it.gains[a]*10)/10).toString().replace(".",",")+"</b>"}).join(" &nbsp; ")+"</div>"
      +(e.deload?"<div class='mb12 mut sm'>Deload-Woche: weniger Volumen, mehr Erholung.</div>":"")+btn("Weiter");BU.snd("done");BU.buzz([30,30,30])}
   return h}
-function render(it){var o=$("#ov"),more=Q.length;shown++;o.innerHTML=body(it)+(more?"<div class='lab mt8'>Noch "+more+" weitere</div>":"");o.classList.add("on");o.scrollTop=0}
+function render(it){var o=$("#ov"),more=Q.length;shown++;o.innerHTML=body(it)+(more?"<div class='lab mt8'>Noch "+more+" weitere</div>":"");o.classList.add("on");o.scrollTop=0;if(it.t==="battle")setTimeout(BU.battleAnim,80)}
 BU.fx={
   push:function(it){var p=PR[it.t],i=Q.length;while(i>0&&PR[Q[i-1].t]>p)i--;Q.splice(i,0,it);setTimeout(BU.fx.pump,40)},
   pump:function(){if(showing||!Q.length)return;showing=Q.shift();render(showing)},
