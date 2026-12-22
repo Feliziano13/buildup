@@ -1,5 +1,5 @@
 /* Build Up – Service Worker: App-Shell offline, Cache-first. Bei Änderungen VERSION erhöhen. */
-var VERSION="buildup-1.1.0";
+var VERSION="buildup-1.2.0";
 var SHELL=["./","index.html","manifest.json","css/app.css","js/data.js","js/engine.js","js/quests.js","js/mind.js","js/classes.js","js/season2.js","js/season2ui.js","js/update.js","js/feats.js","js/mindui.js","js/art.js","js/fx.js","js/views.js","js/app.js",
 "fonts/syne-latin-700-normal.woff2","fonts/syne-latin-800-normal.woff2","fonts/archivo-latin-400-normal.woff2","fonts/archivo-latin-600-normal.woff2","fonts/archivo-latin-800-normal.woff2","fonts/space-mono-latin-700-normal.woff2","fonts/anton-latin-400-normal.woff2",
 "icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png"];

@@ -30,6 +30,9 @@ BU.pop=function(txt,x,y){var e=document.createElement("div");e.className="pop";e
 var PR={feat:3,level:0,season:1,pr:2,chal:3,item:3,hard:3,summary:4,ach:5},Q=[],showing=null,shown=0;
 function buildPal(){var b=BU.BUILDS[BU.S.build||"krieger"];return b?b.pal:"krieger"}
 function btn(l){return"<button class='btn' data-a='ovnext'>"+(l||"Weiter")+"</button>"}
+function anBlock(e){var an=(e.an||[]).slice(0,4);if(!an.length)return"";var f1=function(v){return(Math.round(v*10)/10).toString().replace(".",",")};
+  return"<div class='mb12 sm' style='text-align:left;width:min(88vw,340px);color:#d8cdb8'><div class='lab or' style='font-size:9px'>AUSWERTUNG · SCHÄTZUNG</div>"+an.map(function(a){var d=a.e1!=null?(a.prev!=null?a.e1-a.prev:null):(a.Rprev!=null?a.R-a.Rprev:null),txt=a.e1!=null?"Maximalkraft ca. "+f1(a.e1)+" kg":"Wiederholungs-Maximum ca. "+f1(a.R);
+    var up=d!=null?(Math.abs(d)<.05?" (gleich)":" ("+(d>0?"+":"")+f1(d)+")"):" (neu erfasst)";return"<div>"+BU.esc(a.n)+": "+txt+up+(a.next!=null&&a.e1!=null&&a.next>0?" · nächstes Mal "+f1(a.next)+" kg":"")+"</div>"}).join("")+"<div class='mut' style='font-size:11px'>Die Pläne passen sich damit automatisch an.</div></div>"}
 function body(it){var S=BU.S,h="";
   if(it.t==="level"){var rk=BU.rank(it.L);
     h="<div class='hero'>"+BU.artBox("lv"+it.L,buildPal(),{scene:"rings",pose:"fist"},"levelup.jpg")+"</div><h1>Level up</h1><div class='sub'>Level "+it.L+"</div><div class='mut mb12'>"+(it.rank?"Neuer Rang: <b class='or'>"+BU.esc(rk)+"</b>":BU.esc(rk)+" · "+BU.fmt(BU.xpAt(it.L+1)-S.xp)+" XP bis Level "+(it.L+1))+"</div>"+btn();BU.snd("level");BU.buzz([30,40,60])}
@@ -53,6 +56,7 @@ function body(it){var S=BU.S,h="";
     h="<div class='hero'>"+BU.artBox("sum"+e.id,buildPal(),{scene:"sea",pose:"stand",wide:1},"summary.jpg")+"</div><h1 style='font-size:46px'>Geschafft</h1><div class='sub'>"+BU.esc(e.name)+"</div>"
      +"<div class='grid3 mb12' style='width:min(88vw,340px)'><div class='kpi'><span class='lab'>Dauer</span><b>"+e.dur+" Min.</b></div><div class='kpi'><span class='lab'>Sätze</span><b>"+e.sets+"</b></div><div class='kpi'><span class='lab'>"+(e.vol?"Volumen":"XP")+"</span><b>"+(e.vol?BU.fmt(e.vol)+" kg":"+"+BU.fmt(e.xp))+"</b></div></div>"
      +(e.vol?"<div class='mb12 or disp' style='font-size:28px'>+"+BU.fmt(e.xp)+" XP</div>":"")+(e.boost?"<div class='mb12 sm ok'>⚡ XP-Boost: +"+BU.fmt(e.boost)+" XP</div>":"")
+     +anBlock(e)
      +(it.prs.length?"<div class='mb12'>🏆 Rekorde: "+it.prs.map(BU.esc).join(", ")+"</div>":"")
      +"<div class='mb12 sm' style='color:#d8cdb8'>"+Object.keys(it.gains).map(function(a){return BU.AICON[a]+" "+a+" <b class='ok'>+"+(Math.round(it.gains[a]*10)/10).toString().replace(".",",")+"</b>"}).join(" &nbsp; ")+"</div>"
      +(e.deload?"<div class='mb12 mut sm'>Deload-Woche: weniger Volumen, mehr Erholung.</div>":"")+btn("Weiter");BU.snd("done");BU.buzz([30,30,30])}

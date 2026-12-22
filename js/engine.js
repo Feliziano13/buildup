@@ -177,7 +177,9 @@ function progress(S,e){/* Doppelte Progression */
   p.last=e.sets.map(function(s){return +s.reps||e.lo});
   if(kg0>0||!e.bw){
     var veryEasy=allHi&&done.every(function(s){return s.rir!==""&&+s.rir>=4});
-    if(allHi&&full&&!(S.cur&&S.cur.deload)){p.kg=Math.round((kg0+e.step*(veryEasy?2:1))*100)/100;p.last=null;p.fail=0;p.up=true}
+    if(allHi&&full&&!(S.cur&&S.cur.deload)){var nx=kg0+e.step*(veryEasy?2:1),tg=BU.calTarget?BU.calTarget(S,e):null;
+      if(tg&&tg>nx)nx=Math.min(tg,Math.round(kg0*1.1/e.step)*e.step);/* Lastsprung nach geschätzter Maximalkraft, höchstens +10 % */
+      p.kg=Math.round(nx*100)/100;p.last=null;p.fail=0;p.up=true}
     else if(anyLow){p.fail=(p.fail||0)+1;p.kg=kg0;p.up=false;if(p.fail>=2&&kg0>0){p.kg=Math.max(0,Math.round(kg0*.9/e.step)*e.step);p.fail=0;p.last=null}}
     else{p.kg=kg0;p.up=false}
   }else{
@@ -191,11 +193,12 @@ BU.finish=function(now){var S=BU.S,c=S.cur;now=now||Date.now();if(!c)return null
   var boost=0;if(S.boost&&S.boost.n>0){boost=Math.round(c.xp*S.boost.pct);BU.addXp(boost,now);c.xp+=boost;S.boost.n--;if(S.boost.n<=0)S.boost=null}
   var dur=Math.max(1,Math.min(240,Math.round((now-c.t0)/60000)));
   var g=gainsFor(c);applyGains(g,now);
-  c.ex.forEach(function(e){if(!c.test&&!c.feat)progress(S,e);var best=null;e.sets.forEach(function(s){if(!s.done||e.c)return;var v=metric(e,s.kg,s.reps);if(!best||v>best.v)best={v:v,kg:+s.kg||0,reps:+s.reps}});
+  c.ex.forEach(function(e){var best=null;e.sets.forEach(function(s){if(!s.done||e.c)return;var v=metric(e,s.kg,s.reps);if(!best||v>best.v)best={v:v,kg:+s.kg||0,reps:+s.reps}});
     if(best){var pr=S.best[e.x];if(!pr||best.v>pr.v)S.best[e.x]={v:best.v,kg:best.kg,reps:best.reps,t:now}}
-    if(BU.calUpdate)BU.calUpdate(S,e,best,now,!!c.test)});
+    if(BU.calUpdate)BU.calUpdate(S,e,best,now,!!c.test);
+    if(!c.test&&!c.feat)progress(S,e)});
   S.prs+=prs.length;if(c.deload)S.deloads++;
-  var entry={id:c.id,t:now,kind:c.kind,build:c.build,dayId:c.dayId,dayIdx:c.dayIdx,name:c.name,art:c.art,dur:dur,sets:doneSets,vol:Math.round(vol),xp:c.xp,boost:boost,prs:prs.length,deload:!!c.deload,test:c.testId||null,
+  var entry={id:c.id,t:now,kind:c.kind,build:c.build,dayId:c.dayId,dayIdx:c.dayIdx,name:c.name,art:c.art,dur:dur,sets:doneSets,vol:Math.round(vol),xp:c.xp,boost:boost,prs:prs.length,deload:!!c.deload,test:c.testId||null,an:(c.ex.map(function(e){return e.an?{x:e.x,n:e.n,e1:e.an.e1,prev:e.an.prev,next:(S.prog[e.x]||{}).kg,R:e.an.R,Rprev:e.an.Rprev}:null}).filter(Boolean)),
     ex:c.ex.map(function(e){return{x:e.x,n:e.n,c:e.c,s:e.sets.filter(function(s){return s.done}).map(function(s){return[+s.kg||0,+s.reps||0,s.rir===""?null:+s.rir,s.hr===""?null:+s.hr]})}}).filter(function(e){return e.s.length})};
   if(c.test)S.tests[c.testId]=now;
   if(c.feat&&BU.featEval)entry.feat=BU.featEval(c,now);

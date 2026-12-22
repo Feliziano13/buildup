@@ -147,16 +147,32 @@ BU.applyCal=function(S,row,e,x){var p=S.prog[e.id]||{};if(S.cur&&S.cur.deload===
   var v=BU.calE1(S,e.id);if(!v)return;
   var kg=v/(1+(row.lo+2)/30),st=row.step||stepOf(e);kg=Math.max(st,Math.floor(kg/st)*st);kg=Math.round(kg*100)/100;
   row.sets.forEach(function(s){s.kg=kg});row.src="cal"};
-BU.calUpdate=function(S,e,best,now,isTest){var m=mode(e.x),done=e.sets.filter(function(s){return s.done});if(!done.length)return;
-  if(m==="load"){if(!best||e.c||!best.reps||best.reps>12||!(best.kg>0))return;var c=S.cal[e.x];
-    if(isTest||!c){if(isTest)S.cal[e.x]={mode:"load",e1:Math.round(best.v*10)/10,kg:best.kg,reps:best.reps,t:now}}
-    else if(best.v>c.e1)S.cal[e.x]=Object.assign({},c,{e1:Math.round(best.v*10)/10})}
-  else{var R=Math.max.apply(null,done.map(function(s){return+s.reps||0}));if(!R)return;var c2=S.cal[e.x];
-    if(isTest)S.cal[e.x]={mode:m,R:R,t:now};else if(c2&&R>c2.R)S.cal[e.x]=Object.assign({},c2,{R:R})}};
+/* Lernen aus jedem Training: geschätzte Maximalkraft nach Epley mit Reserve (RIR), geglättet */
+BU.estE1=function(e){var sets=e.sets.filter(function(s){return s.done&&(+s.kg)>0&&(+s.reps)>=1&&(+s.reps)<=12});if(!sets.length)return null;
+  var top=Math.max.apply(null,sets.map(function(s){return+s.kg})),est=0;
+  sets.forEach(function(s){if(+s.kg<top*.6)return;/* Aufwärmsätze ignorieren */
+    var rir=s.rir===""||s.rir==null?2:Math.max(0,Math.min(4,+s.rir)),v=(+s.kg)*(1+((+s.reps)+rir)/30);if(v>est)est=v});
+  return est||null};
+BU.calUpdate=function(S,e,best,now,isTest){var m=mode(e.x),done=e.sets.filter(function(s){return s.done});if(!done.length||e.c||e.m)return;
+  var dl=S.cur&&S.cur.deload,c=S.cal[e.x];
+  if(m==="load"){var est=BU.estE1(e);if(!est)return;est=Math.round(est*10)/10;
+    if(isTest){if(!best)return;S.cal[e.x]={mode:"load",e1:Math.round(best.v*10)/10,kg:best.kg,reps:best.reps,t:now,u:now,src:"test"};e.an={e1:S.cal[e.x].e1,prev:c&&c.e1};return}
+    if(dl)return;
+    if(!c){S.cal[e.x]={mode:"load",e1:est,t:now,u:now,src:"training"};e.an={e1:est,prev:null};return}
+    var prev=c.e1,nw=est>=prev?prev+.6*(est-prev):prev-.2*(prev-est);nw=Math.round(nw*10)/10;
+    S.cal[e.x]=Object.assign({},c,{e1:nw,u:now});e.an={e1:nw,prev:prev}}
+  else{var R=Math.max.apply(null,done.map(function(s){var r=+s.reps||0,rir=s.rir===""||s.rir==null?1:Math.max(0,Math.min(4,+s.rir));return m==="hold"?r:r+rir}));if(!R)return;
+    if(isTest){S.cal[e.x]={mode:m,R:R,t:now,u:now,src:"test"};e.an={R:R,Rprev:c&&c.R};return}
+    if(dl)return;
+    if(!c){S.cal[e.x]={mode:m,R:R,t:now,u:now,src:"training"};e.an={R:R,Rprev:null};return}
+    var rp=c.R,rn=R>=rp?rp+.6*(R-rp):rp-.2*(rp-R);rn=Math.round(rn*10)/10;S.cal[e.x]=Object.assign({},c,{R:rn,u:now});e.an={R:rn,Rprev:rp}}};
+/* Zielgewicht für die untere Wiederholungszahl mit etwa 2 Wiederholungen Reserve */
+BU.calTarget=function(S,e){if(e.bw||e.c||e.m)return null;var c=S.cal[e.x];if(!c||c.mode!=="load"||!c.e1)return null;
+  var st=e.step||stepOf(EX[e.x]||{}),kg=c.e1/(1+(e.lo+2)/30);return Math.floor(kg/st)*st};
 /* Ausdauer: 12-Minuten-Test */
 BU.CARDIO={run:{n:"Laufen",u:"m",d:"So weit wie möglich in 12 Minuten laufen (Meter).",min:600,max:5000},bike:{n:"Ergo-Bike",u:"Watt",d:"12 Minuten so gleichmäßig hart wie möglich fahren. Durchschnitt in Watt eintragen.",min:40,max:600},row:{n:"Rudern",u:"m",d:"So weit wie möglich in 12 Minuten rudern (Meter).",min:600,max:4500}};
 BU.saveCardio=function(kind,v,now){var S=BU.S,c=BU.CARDIO[kind];v=Math.round(+v);if(!c||!(v>=c.min&&v<=c.max))return{err:"Bitte einen plausiblen Wert eingeben ("+c.min+" bis "+c.max+" "+c.u+")."};
-  now=now||Date.now();var first=!S.cal.cardio||now-S.cal.cardio.t>20*DAY;S.cal.cardio={mode:kind,v:v,t:now};S.tests.cardio=now;
+  now=now||Date.now();var first=!S.cal.cardio||now-S.cal.cardio.t>20*DAY;S.cal.cardio={mode:kind,v:v,t:now,src:"test"};S.cal.cm=S.cal.cm||{};S.cal.cm[kind]={v:v,t:now,src:"test"};S.tests.cardio=now;
   if(first)BU.addXp(80,now);BU.save();BU.checkAch(now);return{ok:1,xp:first?80:0}};
 function mmss(sec){sec=Math.round(sec);return Math.floor(sec/60)+":"+p2(sec%60)}
 BU.cardioPaces=function(c){if(!c)return null;
@@ -164,8 +180,36 @@ BU.cardioPaces=function(c){if(!c)return null;
   if(c.mode==="bike"){return{z2:"ca. "+Math.round(c.v*.6)+" W",int:"ca. "+Math.round(c.v*.88)+" W"}}
   if(c.mode==="row"){var sp2=c.v/720,g=function(k){return mmss(500/(sp2*k))};return{z2:"ca. "+g(.84)+" /500 m",int:"ca. "+g(.96)+" /500 m"}}
   return null};
-BU.cardioTarget=function(S,id){var c=S.cal&&S.cal.cardio;if(!c||!/(run|bike|row)$/.test(id))return null;var kind=id.replace(/^(z2|int4)/,"");if(kind!==c.mode)return null;
-  var p=BU.cardioPaces(c),z=id.indexOf("z2")===0;return(z?"Zielwert Zone 2: ":"Zielwert Intervall: ")+(z?p.z2:p.int)+" (Richtwert aus deiner Einstufung)"};
+BU.cardioFor=function(S,kind){var m=S.cal&&S.cal.cm&&S.cal.cm[kind];if(m)return{mode:kind,v:m.v,t:m.t,src:m.src};var c=S.cal&&S.cal.cardio;return c&&c.mode===kind?c:null};
+BU.cardioTarget=function(S,id){if(!/(run|bike|row)$/.test(id))return null;var kind=id.replace(/^(z2|int4)/,""),c=BU.cardioFor(S,kind);if(!c)return null;
+  var p=BU.cardioPaces(c),z=id.indexOf("z2")===0;return(z?"Zielwert Zone 2: ":"Zielwert Intervall: ")+(z?p.z2:p.int)+" (Richtwert aus "+(c.src==="test"?"deiner Einstufung":"deinen Trainings")+")"};
+
+/* Cardio eintragen: Distanz und Zeit (oder Pace) → Einheit wird gespeichert, Zielwerte lernen mit */
+function parseTime(x){x=String(x==null?"":x).trim().replace(",",".");if(!x)return null;var m=x.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
+  if(m){return m[3]!==undefined?(+m[1])*60+(+m[2])+(+m[3])/60:(+m[1])+(+m[2])/60}var v=parseFloat(x);return v>0?v:null}
+BU.parseTime=parseTime;
+BU.cardioEst=function(mode,km,mins,watts,effort){/* Gleichwertiger 12-Minuten-Wert: Meter oder Watt */
+  if(mode==="bike"){var f={l:.6,z:.78}[effort];return Math.round(f?watts/f:watts*Math.pow(Math.max(.3,mins/12),.08))}
+  var sp=km*1000/(mins*60),zf=mode==="run"?{l:.7,z:.85}:{l:.84,z:.92},ex=mode==="run"?1.06:1.07;
+  if(zf[effort])return Math.round(sp/zf[effort]*720);
+  return Math.round(km*1000*Math.pow(12/mins,1/ex))};
+BU.cardioLog=function(o,now){var S=BU.S;now=now||Date.now();var mode=o.mode,eff=o.effort||"l";
+  if(!BU.CARDIO[mode])return{err:"Unbekannte Art."};
+  var mins=o.mins,km=o.km,w=o.watts;
+  if(mode==="run"&&!mins&&o.pace&&km)mins=o.pace*km;
+  if(mode==="bike"){if(!(w>=30&&w<=600))return{err:"Bitte den Durchschnitt in Watt eingeben (30 bis 600)."};if(!(mins>=3&&mins<=300))return{err:"Bitte die Dauer in Minuten eingeben."}}
+  else{if(!(km>=.5&&km<=(mode==="run"?60:30)))return{err:"Bitte die Distanz in km eingeben."};if(!(mins>=3&&mins<=360))return{err:"Bitte Zeit oder Pace eingeben."};
+    var spd=km*1000/(mins*60);if(mode==="run"&&(spd<1.3||spd>7))return{err:"Pace unrealistisch. Bitte Distanz und Zeit prüfen."};if(mode==="row"&&(spd<1||spd>6))return{err:"Zeit unrealistisch. Bitte prüfen."}}
+  if(S.cur)return{err:"Beende zuerst dein laufendes Training."};
+  var id=(eff==="h"?"int4":"z2")+mode,m=Math.round(mins),day={id:"cardiolog_"+mode,n:"Cardio: "+BU.CARDIO[mode].n,s:"Cardio",k:"ausdauer",art:S.build||"krieger",ex:[[id,1,m,m]]};
+  BU.startDay(day,null,now);var c=S.cur,r=c.ex[0];c.t0=now-m*6e4;c.name=day.n;
+  r.sets=[{done:true,kg:"",reps:m,rir:"",hr:""}];
+  var est=BU.cardioEst(mode,km,mins,w,eff),cb=BU.CARDIO[mode];est=Math.max(cb.min,Math.min(cb.max,est));
+  var fin=BU.finish(now);if(fin.err)return fin;
+  S.cal.cm=S.cal.cm||{};var old=S.cal.cm[mode],a=eff==="h"?.6:.35;if(old&&now-old.t>56*DAY)a=.7;
+  var v=old?Math.round(old.v+a*(est-old.v)):est;if(!old&&S.cal.cardio&&S.cal.cardio.mode===mode)v=Math.round(S.cal.cardio.v+a*(est-S.cal.cardio.v));
+  S.cal.cm[mode]={v:v,t:now,src:old?old.src:"training"};S.cal.cardio={mode:mode,v:v,t:now,src:old?old.src:"training"};BU.save();
+  var pc=BU.cardioPaces({mode:mode,v:v});return{ok:1,entry:fin.entry,gains:fin.gains,prs:fin.prs,est:est,v:v,z2:pc.z2,int:pc.int,mins:mins}};
 BU.calStatus=function(S,now){var kit=S.build,ts=BU.TESTS[kit]||[],n=0,old=false;now=now||Date.now();
   ts.forEach(function(t){var d=BU.testDay(kit,t.id),tt=S.tests[d.id];if(tt){n++;if(now-tt>56*DAY)old=true}});
   var cd=S.tests.cardio;if(cd&&now-cd>56*DAY)old=true;
