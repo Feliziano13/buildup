@@ -14,7 +14,7 @@ BU.fx=BU.fx||{push:function(){}};
 /* ---------- Zustand ---------- */
 BU.fresh=function(){
   var s={v:2,build:null,created:null,xp:0,attrs:{},attrDay:{},xpDay:{},eq:{},log:[],recs:[],q:{},checkin:{},prog:{},best:{},ach:{},prs:0,deloads:0,
-    season:{key:null,xp:0},seasons:[],dq:{},wq:{},wqc:{},dqb:{},rewards:{},fav:[],cal:{},tests:{},unl:{w:[],c:[],t:[]},chal:null,chalDone:[],boost:null,mind:null,frame:null,bg:"nacht",set:{sound:true,rest:null},cur:null,sug:{},saved:0};
+    season:{key:null,xp:0},seasons:[],dq:{},wq:{},wqc:{},dqb:{},rewards:{},fav:[],cal:{},tests:{},titles:{},feats:{},addons:{},unl:{w:[],c:[],t:[]},chal:null,chalDone:[],boost:null,mind:null,frame:null,bg:"nacht",set:{sound:true,rest:null},cur:null,sug:{},saved:0};
   BU.ATTRS.forEach(function(a){s.attrs[a]=0});BU.EQ.forEach(function(e){s.eq[e]=true});return s;
 };
 function normalize(o){
@@ -22,7 +22,7 @@ function normalize(o){
   s.attrs=Object.assign(f.attrs,o&&o.attrs);s.eq=Object.assign(f.eq,o&&o.eq);s.set=Object.assign(f.set,o&&o.set);
   s.season=(o&&o.season)||f.season;
   ["attrDay","xpDay","q","checkin","prog","best","ach","sug","dq","wq","wqc","dqb","rewards"].forEach(function(k){if(!s[k]||typeof s[k]!=="object")s[k]={}});
-  if(!s.addons||typeof s.addons!=="object")s.addons={};
+  if(!s.addons||typeof s.addons!=="object")s.addons={};if(!s.titles||typeof s.titles!=="object")s.titles={};if(!s.feats||typeof s.feats!=="object")s.feats={};
   if(!Array.isArray(s.fav))s.fav=[];if(!s.cal||typeof s.cal!=="object")s.cal={};if(!s.tests||typeof s.tests!=="object")s.tests={};
   s.unl=Object.assign({w:[],c:[],t:[]},s.unl);["w","c","t"].forEach(function(k){if(!Array.isArray(s.unl[k]))s.unl[k]=[]});
   ["log","recs","seasons","chalDone"].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[]});
@@ -120,6 +120,7 @@ BU.planSession=function(day,idx,now){var S=BU.S,dl=BU.isDeload(S,now),c={id:"s"+
     else{if(dl)n=Math.max(2,Math.round(n*.6));
       for(i=0;i<n;i++)sets.push({kg:p.kg!=null?p.kg:"",reps:(p.last&&p.last[i])||lo,rir:2,done:false})}
     if(BU.applyCal)BU.applyCal(S,row,e,x);c.ex.push(row)});
+  if(day.feat&&BU.featPlan)BU.featPlan(c,day);
   if(day.test){c.test=true;c.testId=day.id;c.ex.forEach(function(r){r.src=false;r.tg=null;r.testRow=BU.testHint?BU.testHint(r):"Einstufung"})}
   return c};
 BU.startDay=function(day,idx,now){var S=BU.S;now=now||Date.now();BU.rollSeason(now);if(!S.created)S.created=now;S.cur=BU.planSession(day,idx,now);BU.save();return S.cur};
@@ -190,16 +191,17 @@ BU.finish=function(now){var S=BU.S,c=S.cur;now=now||Date.now();if(!c)return null
   var boost=0;if(S.boost&&S.boost.n>0){boost=Math.round(c.xp*S.boost.pct);BU.addXp(boost,now);c.xp+=boost;S.boost.n--;if(S.boost.n<=0)S.boost=null}
   var dur=Math.max(1,Math.min(240,Math.round((now-c.t0)/60000)));
   var g=gainsFor(c);applyGains(g,now);
-  c.ex.forEach(function(e){if(!c.test)progress(S,e);var best=null;e.sets.forEach(function(s){if(!s.done||e.c)return;var v=metric(e,s.kg,s.reps);if(!best||v>best.v)best={v:v,kg:+s.kg||0,reps:+s.reps}});
+  c.ex.forEach(function(e){if(!c.test&&!c.feat)progress(S,e);var best=null;e.sets.forEach(function(s){if(!s.done||e.c)return;var v=metric(e,s.kg,s.reps);if(!best||v>best.v)best={v:v,kg:+s.kg||0,reps:+s.reps}});
     if(best){var pr=S.best[e.x];if(!pr||best.v>pr.v)S.best[e.x]={v:best.v,kg:best.kg,reps:best.reps,t:now}}
     if(BU.calUpdate)BU.calUpdate(S,e,best,now,!!c.test)});
   S.prs+=prs.length;if(c.deload)S.deloads++;
   var entry={id:c.id,t:now,kind:c.kind,build:c.build,dayId:c.dayId,dayIdx:c.dayIdx,name:c.name,art:c.art,dur:dur,sets:doneSets,vol:Math.round(vol),xp:c.xp,boost:boost,prs:prs.length,deload:!!c.deload,test:c.testId||null,
     ex:c.ex.map(function(e){return{x:e.x,n:e.n,c:e.c,s:e.sets.filter(function(s){return s.done}).map(function(s){return[+s.kg||0,+s.reps||0,s.rir===""?null:+s.rir,s.hr===""?null:+s.hr]})}}).filter(function(e){return e.s.length})};
   if(c.test)S.tests[c.testId]=now;
+  if(c.feat&&BU.featEval)entry.feat=BU.featEval(c,now);
   S.log.push(entry);S.cur=null;BU.save();
   var newAch=BU.checkAch(now);
-  return{entry:entry,gains:g,prs:prs,newAch:newAch,xp:c.xp}};
+  return{entry:entry,gains:g,prs:prs,newAch:newAch,xp:c.xp,feat:entry.feat||null}};
 
 /* Regeneration & Ruhetag */
 BU.doRec=function(type,now){var S=BU.S;now=now||Date.now();var td=BU.dk(now);

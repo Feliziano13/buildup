@@ -2,8 +2,8 @@
 (function(){
 "use strict";
 var BU=window.BU,V=BU.views,A=BU.act,esc=BU.esc;
-BU.VERSION="1.0.0";
-BU.CHANGELOG=[["1.0.0","Erste Version: 6 Klassen, Geist-Training, Season-System mit 12 Monaten, Einstufung, Favoriten-Token, Erweiterungen und Updates."]];
+BU.VERSION="1.1.0";
+BU.CHANGELOG=[["1.1.0","Titel durch Heldentaten (zum Beispiel Murph unter 60 Minuten), Charaktername und Startwert für bereits geschaffte Tage bei Nüchtern und Reinheit."],["1.0.0","Erste Version: 6 Klassen, Geist-Training, Season-System mit 12 Monaten, Einstufung, Favoriten-Token, Erweiterungen und Updates."]];
 function vcmp(a,b){a=String(a).split(".").map(Number);b=String(b).split(".").map(Number);for(var i=0;i<3;i++){var d=(a[i]||0)-(b[i]||0);if(d)return d>0?1:-1}return 0}
 BU.vcmp=vcmp;
 

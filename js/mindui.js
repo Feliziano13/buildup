@@ -180,7 +180,8 @@ function writeSheet(id){var e=M.ex(id)||(id==="morgen"?{id:"morgen",n:"Morgen-Ab
   h+="<button class='btn mt8' data-a='msave' data-id='"+e.id+"'>Speichern · +20 XP</button><p class='mut sm mt8'>Bleibt auf deinem Gerät. Du kannst Einträge jederzeit löschen.</p>";return h}
 
 /* ---------- Aktionen ---------- */
-A.mstart=function(el){M.start(el.dataset.i);BU.toast("Pfad gestartet. Tag 1 beginnt jetzt.");BU.render(true)};
+A.mstart=function(el){var id=el.dataset.i,P=M.PATHS[id];BU.sheet(sheetHead(esc(P.t))+"<p class='mut'>Wie viele Tage machst du das schon (ohne heute)? Gib 0 ein, wenn du heute beginnst. Die bisherigen Tage zählen für Serie und Ausrüstung. XP gibt es nur ab heute, nicht rückwirkend.</p><input id='priordays' type='number' inputmode='numeric' min='0' max='3650' value='0' style='width:100%;margin:8px 0 12px'><button class='btn' data-a='mstartgo' data-i='"+id+"'>Pfad starten</button>")};
+A.mstartgo=function(el){var v=document.getElementById("priordays"),n=v?Math.max(0,Math.round(+v.value||0)):0;M.start(el.dataset.i,Date.now(),n);BU.sheetClose();BU.toast(n?"Gestartet bei Tag "+n+". XP zählen ab heute.":"Pfad gestartet. Tag 1 beginnt jetzt.");BU.render(true)};
 A.mhold=function(el){var r=M.hold(el.dataset.i);if(r.err){BU.toast(r.err);return}BU.snd("done");BU.toast("+"+r.xp+" XP"+(r.ms?" · Meilenstein "+r.ms+" Tage! +"+r.msxp+" XP":""));post();BU.render(true)};
 A.mrel=function(el){var id=el.dataset.i;if(BU.ui.mrel!==id){BU.ui.mrel=id;BU.render(true);return}BU.ui.mrel=null;var r=M.relapse(id);BU.toast("Neuer Start. "+r.was+" Tage bleiben als beste Serie.");BU.render(true)};
 A.mmed=function(el){var r=M.addMed(+el.dataset.v);BU.snd("tick");if(r.xp)BU.toast("+"+r.xp+" XP");post();BU.render(true)};

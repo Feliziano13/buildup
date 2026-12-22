@@ -63,6 +63,10 @@ ex("bearcrawl","Bear Crawl","core",[],"Kraftausdauer","Geschick",null,{bw:1,m:1}
 ex("plank","Plank","core",[],"Kraftausdauer","Stärke",null,{bw:1,tm:1});
 ex("hollow","Hollow Hold","core",[],"Geschick","Kraftausdauer",null,{bw:1,tm:1});
 ex("legraise","Beinheben hängend","core",["Klimmzugstange"],"Geschick","Stärke","hollow",{bw:1});
+/* Heldentaten-Übungen */
+ex("runm","Lauf (Meter)","cardio",[],"Ausdauer","Tempo",null,{m:1,bw:1});
+ex("rowm","Rudern (Meter)","cardio",["Rudermaschine"],"Ausdauer","Kraftausdauer","runm",{m:1,bw:1});
+ex("airsq","Kniebeuge (Körpergewicht)","lower",[],"Kraftausdauer","Stärke",null,{bw:1});
 /* Ausdauer: c = Typ */
 ex("z2bike","Zone 2 Ergo-Bike","cardio",["Ergo-Bike"],"Ausdauer",null,"z2run",{c:"z2"});
 ex("z2row","Zone 2 Rudern","cardio",["Rudermaschine"],"Ausdauer","Kraftausdauer","z2run",{c:"z2"});

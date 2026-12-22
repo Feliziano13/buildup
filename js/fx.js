@@ -27,7 +27,7 @@ BU.toast=function(m){var t=$("#toast");t.textContent=m;t.style.display="block";c
 BU.pop=function(txt,x,y){var e=document.createElement("div");e.className="pop";e.textContent=txt;e.style.left=(x||innerWidth/2)+"px";e.style.top=(y||innerHeight/2)+"px";document.body.appendChild(e);setTimeout(function(){e.remove()},950)};
 
 /* Overlays */
-var PR={level:0,season:1,pr:2,chal:3,item:3,hard:3,summary:4,ach:5},Q=[],showing=null,shown=0;
+var PR={feat:3,level:0,season:1,pr:2,chal:3,item:3,hard:3,summary:4,ach:5},Q=[],showing=null,shown=0;
 function buildPal(){var b=BU.BUILDS[BU.S.build||"krieger"];return b?b.pal:"krieger"}
 function btn(l){return"<button class='btn' data-a='ovnext'>"+(l||"Weiter")+"</button>"}
 function body(it){var S=BU.S,h="";
@@ -45,6 +45,10 @@ function body(it){var S=BU.S,h="";
     h="<div class='hero' style='display:flex;align-items:center;justify-content:center;background:#0d0b0a'>"+BU.itemArt(it.slot,it.tier,kt,190)+"</div><div class='lab' style='color:"+BU.RC[it.tier-1]+"'>"+BU.RN[it.tier-1]+" · "+BU.mind.SL[it.slot]+"</div><h1 style='font-size:34px;color:"+BU.RC[it.tier-1]+"'>"+BU.esc(BU.mind.itemName(it.slot,it.tier,kt))+"</h1><div class='mut mb12'>Neues Item verdient · <b class='or'>+"+xpb+" XP</b></div>"+btn("Ansehen")}
   else if(it.t==="hard"){
     h="<div class='hero'>"+BU.artBox("hard","gold",{scene:"bolt",pose:"fist",gear:BU.mind.gear(S,Date.now())},"challenge.jpg")+"</div><h1>25 Tage geschafft</h1><div class='sub'>25 Tage Hard</div><div class='mut mb12'>Du hast durchgezogen. <b class='or'>+"+BU.mind.HARD.xp+" XP</b></div>"+btn()}
+  else if(it.t==="feat"){var fd=BU.feat(it.id);
+    if(it.ok)h="<div class='hero'>"+BU.artBox("feat"+it.id,"gold",{scene:"bolt",pose:"fist"},"challenge.jpg")+"</div><h1>Heldentat vollbracht</h1><div class='sub'>"+BU.esc(fd.n)+"</div><div class='mut mb12'>"+(it.first?"Neuer Titel: <b class='or'>"+BU.esc(fd.title)+"</b><br><b class='or'>+"+BU.fmt(it.xp)+" XP</b>":"Wieder geschafft"+(it.mins&&fd.limit?" in "+it.mins+" Min.":""))+"</div>"+btn();
+    else h="<div class='hero'>"+BU.artBox("featf"+it.id,"night",{scene:"bolt",pose:"stand"},"challenge.jpg")+"</div><h1 style='font-size:40px'>Noch nicht geschafft</h1><div class='sub'>"+BU.esc(fd.n)+"</div><div class='mut mb12'>"+BU.esc(it.why||"")+". Du kannst es jederzeit erneut versuchen.</div>"+btn();
+    BU.snd(it.ok?"level":"done")}
   else if(it.t==="summary"){var e=it.entry;
     h="<div class='hero'>"+BU.artBox("sum"+e.id,buildPal(),{scene:"sea",pose:"stand",wide:1},"summary.jpg")+"</div><h1 style='font-size:46px'>Geschafft</h1><div class='sub'>"+BU.esc(e.name)+"</div>"
      +"<div class='grid3 mb12' style='width:min(88vw,340px)'><div class='kpi'><span class='lab'>Dauer</span><b>"+e.dur+" Min.</b></div><div class='kpi'><span class='lab'>Sätze</span><b>"+e.sets+"</b></div><div class='kpi'><span class='lab'>"+(e.vol?"Volumen":"XP")+"</span><b>"+(e.vol?BU.fmt(e.vol)+" kg":"+"+BU.fmt(e.xp))+"</b></div></div>"

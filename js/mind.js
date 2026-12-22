@@ -73,7 +73,11 @@ function autoQuest(id,now){try{var td=BU.dk(now);if(BU.dailyIds(BU.S,now).indexO
 /* ---------- Serien ---------- */
 M.streak=function(id,now){var m=M.m(),p=m.p[id],td=BU.dk(now||Date.now());if(!p||!p.on||!p.s)return 0;return Math.max(0,dd(p.s,td))+(p.chk[td]?1:0)};
 M.best=function(id,now){var p=M.m().p[id];return Math.max(p.best||0,M.streak(id,now))};
-M.start=function(id,now){now=now||Date.now();var p=M.m().p[id];p.on=1;p.s=BU.dk(now);p.chk={};BU.save();return{}};
+M.start=function(id,now,prior){now=now||Date.now();var m=M.m(),p=m.p[id];prior=Math.max(0,Math.min(3650,Math.round(+prior||0)));p.on=1;p.s=BU.dk(now-prior*864e5);p.chk={};
+  if(prior>0){/* Bereits geschaffte Tage: Items und Meilensteine zählen, aber ohne nachträgliche XP */
+    p.best=Math.max(p.best||0,prior);M.PATHS[id].ms.forEach(function(th){if(th<=prior&&p.ms.indexOf(th)<0)p.ms.push(th)});
+    var ti=M.tiers(BU.S,now);M.SLOTS.forEach(function(sl){var kk=M.key(sl);if(ti[sl]>(m.seen[kk]||0)){m.seen[kk]=ti[sl];m.eq[kk]=ti[sl]}})}
+  BU.save();return{prior:prior}};
 M.hold=function(id,now){now=now||Date.now();var m=M.m(),p=m.p[id],td=BU.dk(now),r={xp:0,ms:0};
   if(!p.on)return{err:"Starte den Pfad zuerst."};if(p.chk[td])return{err:"Heute schon abgehakt."};
   p.chk[td]=1;r.xp=15;BU.addXp(15,now);BU.applyGains({Geist:1.5,"Disziplin":1},now);
